@@ -1,58 +1,87 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SIG-REFF
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema de gestión de pedidos y reparto de Reff Business. Permite administrar productos, clientes y proveedores, asignar pedidos a rutas y registrar entregas y devoluciones.
 
-## About Laravel
+## Instalación local
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Estas instrucciones usan PowerShell en Windows y SQLite, la base de datos predeterminada de [`.env.example`](.env.example).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### 1. Comprobar los requisitos
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Necesitas Git, PHP 8.3 o superior compatible con Laravel 13, Composer 2 y Node.js con npm. Se recomienda Node.js 24.
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+git --version
+php -v
+php -m | Select-String sqlite
+composer -V
+node -v
+npm -v
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Comprueba que aparezcan `pdo_sqlite` y `sqlite3`. Si faltan, ejecuta `php --ini`, abre el archivo de configuración activo y quita el punto y coma inicial de las líneas `extension=pdo_sqlite` y `extension=sqlite3`. Guarda y repite la comprobación.
 
-## Contributing
+### 2. Descargar el proyecto
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Si ya tienes el proyecto, abre la terminal en la carpeta que contiene `artisan` y continúa con el paso 3.
 
-## Code of Conduct
+```powershell
+git clone https://github.com/Geyson2005/Sig-Reff.git
+cd Sig-Reff
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 3. Instalar las dependencias y configurar Laravel
 
-## Security Vulnerabilities
+```powershell
+composer install
+npm ci
+if (!(Test-Path .env)) {
+    Copy-Item .env.example .env
+    php artisan key:generate
+}
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+El bloque crea la configuración local y genera la clave de la aplicación en una instalación nueva. Si ya tienes un archivo `.env`, comprueba que `APP_KEY` tenga valor y que `DB_CONNECTION=sqlite`. Mantén el archivo fuera de Git.
 
-## License
+### 4. Crear la base de datos y los usuarios
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+En una instalación nueva, ejecuta lo siguiente desde la raíz del proyecto.
+
+```powershell
+if (!(Test-Path database/database.sqlite)) {
+    New-Item -ItemType File -Path database/database.sqlite
+}
+php artisan migrate --seed
+```
+
+El proyecto crea las tablas y cuatro cuentas locales para los roles de gerencia, encargado y chofer. El catálogo de productos y los clientes empiezan vacíos.
+
+Si ya cargaste los usuarios, ejecuta solo `php artisan migrate` para aplicar migraciones pendientes y evitar correos duplicados.
+
+### 5. Compilar los recursos y abrir la aplicación
+
+```powershell
+npm run build
+php artisan serve
+```
+
+Abre [la pantalla de inicio de sesión](http://127.0.0.1:8000/login). Si Laravel indica otro puerto, usa la dirección que aparece en la terminal.
+
+Para probar el panel de gerencia, consulta el correo y la contraseña del registro con el rol `gerencia` en [RolesUsuariosSeeder.php](database/seeders/RolesUsuariosSeeder.php). El correo figura en `email` y la contraseña inicial está dentro de `Hash::make(...)`.
+
+> **Importante** Las cuentas iniciales comparten una contraseña visible en el código. Úsalas solo en un entorno local. Antes de exponer la aplicación a internet, reemplaza esas credenciales y revisa los datos personales del archivo.
+
+## Volver a iniciar el proyecto
+
+Desde la carpeta del proyecto, ejecuta `php artisan serve`. Para detener el servidor, pulsa **Ctrl + C**.
+
+Si vas a editar estilos o JavaScript, abre otra terminal en la misma carpeta y ejecuta `npm run dev`. Mantén ambas terminales abiertas y visita la dirección de Laravel.
+
+## Problemas frecuentes
+
+| Mensaje | Qué hacer |
+| --- | --- |
+| `Could not open input file: artisan` | Abre la terminal en la carpeta donde se encuentra `artisan`. |
+| `could not find driver` | Comprueba que el PHP de la terminal tenga habilitado `pdo_sqlite` como indica el paso 1. |
+| `No application encryption key has been specified` | Si `APP_KEY` está vacía, ejecuta `php artisan key:generate`. |
+| `Vite manifest not found` | Ejecuta `npm ci` y después `npm run build`. |
