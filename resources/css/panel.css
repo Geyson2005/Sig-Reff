@@ -1,0 +1,41 @@
+@import 'tailwindcss' source(none);
+
+@source '../views';
+@source '../js';
+@source '../../app';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views';
+
+@theme {
+    --color-forest: #0B5D34;
+    --color-forest-dark: #073B22;
+    --color-forest-50: #EAF3EE;
+    --color-forest-100: #D3E7DB;
+    --color-lime: #8BC53F;
+    --color-lime-soft: #C7E896;
+    --color-cream: #F6F7F2;
+    --color-ink: #142A1E;
+    --color-muted: #5B6B62;
+    --color-line: #E7EBE6;
+    --color-danger: #B42318;
+    --color-danger-50: #FEF3F2;
+    --color-amber-50: #FFF8EC;
+    --color-amber-200: #F4D9A6;
+    --color-amber-600: #D97706;
+    --color-amber-700: #B45F04;
+    --font-display: 'Manrope', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --default-ring-width: 3px;
+    --default-ring-color: #3b82f6;
+}
+
+/* Conservar los valores base usados por el panel antes de compilar sus estilos. */
+@layer base {
+    *, ::before, ::after, ::backdrop, ::file-selector-button {
+        border-color: #e5e7eb;
+    }
+
+    button:not(:disabled), [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+}
